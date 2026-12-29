@@ -1,21 +1,24 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>비트의 메인보드 탐험 · 카드보드</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101a36">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#101a36">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <style>
 @font-face{font-family:Paperlogy;src:url(lib/Paperlogy-8ExtraBold.ttf);font-weight:800}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Paperlogy,sans-serif;font-weight:800;color:#fff;overscroll-behavior:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#menu{position:fixed;inset:0;overflow:auto;background:rgba(12,20,44,.86);display:flex;padding:20px}
+#vr{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#menu{z-index:3;position:fixed;inset:0;overflow:auto;background:rgba(12,20,44,.86);display:flex;padding:20px}
 #in{margin:auto;width:100%;max-width:460px}h1{font-size:26px;margin:0 0 4px}p{margin:4px 0 14px;font-size:15px;line-height:1.5;color:#cfd9f2;font-weight:400}
 button{display:block;width:100%;border:0;border-radius:16px;padding:17px;font:800 19px Paperlogy,sans-serif;color:#1c0f08;background:#D97757;cursor:pointer;margin:0 0 12px}button.b{background:#2a3a6b;color:#fff}
 button:disabled{opacity:.5}label{display:flex;align-items:center;gap:12px;min-height:46px;font-size:15px}label span{flex:1}input[type=checkbox]{width:26px;height:26px;accent-color:#D97757}
 input[type=number],input[type=text]{width:110px;padding:10px;border-radius:10px;border:0;font:800 16px sans-serif;text-align:right}#ws{width:100%;text-align:left}
 details{background:#1a2650;border-radius:16px;padding:12px 16px;margin-bottom:12px}summary{cursor:pointer;min-height:30px;font-size:17px}
-#msg{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,16,36,.9);padding:10px 18px;border-radius:14px;font-size:14px;transition:opacity .2s;opacity:0;pointer-events:none;max-width:92vw;text-align:center}
-#x{position:fixed;right:10px;top:10px;width:46px;height:46px;padding:0;border-radius:23px;background:rgba(20,30,60,.6);color:#fff;font-size:20px;display:none;transition:opacity .2s}
-</style></head><body><canvas id="c"></canvas>
-<div id="menu"><div id="in"><h1>비트의 메인보드 탐험</h1><p>폰을 가로로 돌려 카드보드 안경에 넣고 둘러보세요. 가운데 점으로 2초 바라보면 눌러집니다.</p>
+#msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(10,16,36,.9);padding:10px 18px;border-radius:14px;font-size:14px;transition:opacity .2s;opacity:0;pointer-events:none;max-width:92vw;text-align:center}
+#x{position:absolute;right:10px;top:10px;width:46px;height:46px;padding:0;border-radius:23px;background:rgba(20,30,60,.6);color:#fff;font-size:20px;display:none;transition:opacity .2s}
+.ov{position:fixed;inset:0;z-index:4;display:none;flex-direction:column;justify-content:safe center;align-items:center;overflow:auto;padding:16px 24px;background:rgba(12,20,44,.95);text-align:center}.ov b{font-size:23px}.ov p{max-width:560px;margin:8px 0 12px;font-size:16px;text-align:left;word-break:keep-all}.ov button{max-width:360px;flex:none;padding:13px;margin-bottom:8px}#x{z-index:5}#msg{z-index:6}p{word-break:keep-all}
+</style></head><body><div id="vr"><canvas id="c"></canvas><button id="x" aria-label="나가기">✕</button><div id="msg" role="status"></div></div>
+<div id="menu"><div id="in"><h1>비트의 메인보드 탐험</h1><p>누른 다음 폰을 가로로 눕혀 카드보드 안경에 넣고 둘러보세요. 화면은 저절로 가로로 나와요. 가운데 점으로 2초 바라보면 눌러집니다.</p>
+<div id="studio" style="display:none"><p id="sst" role="status"></p><button id="follow" disabled>불러오는 중…</button><button id="back" class="b">조종 화면으로 돌아가기</button></div>
 <button id="solo" disabled>불러오는 중…</button>
-<details><summary>스튜디오와 같이 보기</summary><p>조정실 화면에 나온 주소와 번호를 넣어 주세요.</p><label><input id="ws" type="text" placeholder="ws://컴퓨터주소:58010/vr" aria-label="스튜디오 주소"></label><label><span>연결 번호</span><input id="code" type="text" inputmode="numeric"></label><label><span>부드럽게 따라가기 (멀미가 날 수 있어요)</span><input id="smooth" type="checkbox"></label><button id="follow" class="b">같이 보기</button></details>
-<details><summary>안경 설정</summary><label><span>두 눈 화면으로 나누기</span><input id="stereo" type="checkbox"></label><label><span>렌즈 휨 보정</span><input id="warp" type="checkbox"></label><label><span>폰 화면 크기 (인치)</span><input id="inch" type="number" step="0.1" min="4" max="7.5"></label><label><span>눈 사이 (mm)</span><input id="ipd" type="number" step="1" min="50" max="75"></label><button id="rec" class="b">정면 다시 맞추기</button></details></div></div>
-<button id="x" aria-label="나가기">✕</button><div id="msg" role="status"></div><script type="module" src="app.js"></script></body></html>
+<details id="ios" style="display:none"><summary>아이폰에서 화면을 꽉 채우려면</summary><p>사파리의 공유 단추 → 「홈 화면에 추가」 → 홈 화면의 아이콘으로 열면 주소줄 없이 꽉 찹니다. 사파리에서 그대로 볼 때는 주소줄의 페이지 메뉴에서 「도구 막대 가리기」를 누르세요.</p></details>
+<details id="how"><summary>스튜디오와 같이 보기</summary><p>비트 폰 조종 화면에서 「VR로 보기」를 누르면 스튜디오의 비트와 같은 자리에서 볼 수 있어요.</p></details>
+<details><summary>안경 설정</summary><label><span>두 눈 화면으로 나누기</span><input id="stereo" type="checkbox"></label><label><span>렌즈 휨 보정</span><input id="warp" type="checkbox"></label><label><span>폰 화면 크기 (인치)</span><input id="inch" type="number" step="0.1" min="4" max="7.5"></label><label><span>눈 사이 (mm)</span><input id="ipd" type="number" step="1" min="50" max="75"></label><label><span>비트를 부드럽게 따라가기 (끄면 깜빡이며 옮겨서 덜 어지러워요)</span><input id="smooth" type="checkbox"></label><button id="rec" class="b">정면 다시 맞추기</button></details></div></div>
+<div id="deny" class="ov"><b>기울기 센서 허락이 필요해요</b><p id="dq">이번에는 묻는 창이 뜨지 않고 바로 막혔어요. 아래 차례대로 해 주세요.</p><p>1. 「다시 물어보기」를 누르고 「허용」 누르기<br>2. 묻는 창이 안 뜨면 사파리를 완전히 껐다 켜고 다시 열기<br>3. 그래도 안 되면 사파리의 개인정보 보호 탭에서 열기<br>4. 카카오톡 같은 다른 앱 안에서 열었으면 사파리로 열기</p><button id="again">다시 물어보기</button><button id="finger" class="b">손가락으로 둘러보기</button></div><script type="module" src="app2.js"></script></body></html>
