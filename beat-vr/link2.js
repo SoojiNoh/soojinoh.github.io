@@ -14,15 +14,15 @@ export class Studio{
   else if(d.t==='no')this.why=d.m;
   else if(d.t==='m'&&!this.dc&&typeof d.m==='string'){this.via='창';if(!this.v1&&d.m[0]==='S'){this.v1=true;this.up('V;1')}this.msg(d.m)}}
  async offer(d){if(this.k===d.k||!this.me)return;this.k=d.k;if(this.pc)this.pc.close();const p=this.pc=new RTCPeerConnection();
-  p.ondatachannel=e=>{const c=e.channel;c.onopen=()=>{if(this.pc!==p)return;this.dc=c;this.seq=-1;this.off=null;this.v2=false;c.send('A;'+this.me.code+';'+this.me.id)};if(c.readyState==='open')c.onopen();
-   c.onmessage=e=>{if(this.dc!==c)return;if(!this.v2&&e.data[0]==='S'){this.v2=true;this.via='직접';this.wait=3000;c.send('V;1');this.post({t:'rtc'})}this.msg(e.data)};c.onclose=()=>{if(this.dc===c)this.lost()}};
+  p.ondatachannel=e=>{const c=e.channel;c.onopen=()=>{if(this.pc!==p||this.dc===c)return;this.dc=c;this.seq=-1;this.off=null;this.v2=false;this.post({t:'rtc'});setTimeout(()=>{if(this.dc===c&&c.readyState==='open')c.send('A;'+this.me.code+';'+this.me.id)},120)};if(c.readyState==='open')c.onopen();
+   c.onmessage=e=>{if(this.dc!==c)return;if(!this.v2&&e.data[0]==='S'){this.v2=true;this.via='직접';this.wait=3000;c.send('V;1')}this.msg(e.data)};c.onclose=()=>{if(this.dc===c)this.lost()}};
   p.onconnectionstatechange=()=>{if(this.pc===p&&p.connectionState==='failed')this.lost()};
   try{await p.setRemoteDescription({type:'offer',sdp:d.sdp});await p.setLocalDescription(await p.createAnswer());
    if(p.iceGatheringState!=='complete')await new Promise(r=>{p.onicegatheringstatechange=()=>p.iceGatheringState==='complete'&&r();setTimeout(r,800)});
    if(this.pc===p)this.post({t:'ans',k:d.k,sdp:p.localDescription.sdp})}catch(e){this.why='바로 잇지 못했어요('+e.name+')';console.warn(this.why)}}
  lost(){this.dc=null;this.v1=this.v2=false;this.st=null;if(!this.end)this.set('다시 잇는 중')}
  tick(){if(this.end)return;const t=now();if(this.dc&&this.rx&&t-this.rx>6000){const p=this.pc;this.pc=null;this.lost();p.close()}
-  if(!this.dc&&t-this.ask>this.wait){this.ask=t;this.wait=Math.min(10000,this.wait*1.4);if(this.gone)this.set('조종 화면이 닫혔어요');else if(this.me)this.post({t:'again'});if(this.state==='연결됨'&&t-this.rx>2000)this.set('다시 잇는 중')}}
+  if(!this.dc&&t-this.ask>this.wait){this.ask=t;this.wait=Math.min(10000,this.wait*1.4);if(this.gone)this.set('조종 화면이 닫혔어요');else if(this.me&&!document.hidden)this.post({t:'again'});if(this.state==='연결됨'&&t-this.rx>2000)this.set('다시 잇는 중')}}
  msg(m){const k=m[0];this.rx=now();
   if(k==='P')this.up('O;'+m.slice(2)+';'+now().toFixed(1));
   else if(k==='S'){try{this.st=JSON.parse(m.slice(2))}catch(e){return}this.set('연결됨')}

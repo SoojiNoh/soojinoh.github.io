@@ -1,9 +1,9 @@
 import * as T from './lib/three.module.js';
-import {Head,heading,screenAngle,asks} from './head2.js';
+import {Head,heading,screenAngle} from './head2.js';
 import {Studio,wrap} from './link2.js';
 const $=i=>document.getElementById(i),P=new URLSearchParams(location.search),V=(x,y,z)=>new T.Vector3(x,y,z);
 // ---- 설정(폰에 남는다)
-const cfg={stereo:true,warp:true,inch:5.8,ipd:63,smooth:false};
+const cfg={stereo:true,warp:true,inch:5.8,ipd:63,smooth:false,glass:'v2'};
 const HOST=(location.hash.match(/^#(172\.30\.(?:\d|1[0-5])\.\d{1,3}:58\d{3})$/)||[])[1]; // 조종 화면이 열어 준 창인가
 try{const o=JSON.parse(localStorage.getItem('beatvr')||'{}');for(const k in cfg)if(typeof o[k]===typeof cfg[k])cfg[k]=o[k]}catch(e){say('저장된 설정을 읽지 못해 처음 값으로 시작해요')}
 for(const k in cfg){const e=$(k);if(typeof cfg[k]==='boolean')e.checked=cfg[k];else e.value=cfg[k];e.onchange=()=>{if(typeof cfg[k]==='boolean')cfg[k]=e.checked;else if(typeof cfg[k]==='number'){const v=+e.value;if(v>=+e.min&&v<=+e.max)cfg[k]=v;else e.value=cfg[k]}else cfg[k]=e.value.trim();save();layout()}}
@@ -97,7 +97,9 @@ function bakeShadow(){shDirty=false;if(!srt){srt=new T.WebGLRenderTarget(2048,20
  U.sm.value.multiplyMatrices(sc.projectionMatrix,sc.matrixWorldInverse);U.sh.value=srt.depthTexture;U.shOn.value=1;R.setRenderTarget(null)}
 // ---- 두 눈
 const eyes=[0,1].map(()=>{const c=new T.PerspectiveCamera();c.matrixAutoUpdate=false;c.matrixWorldAutoUpdate=false;c.viewport=new T.Vector4();return c});const both=new T.ArrayCamera(eyes);both.matrixAutoUpdate=false;both.matrixWorldAutoUpdate=false;
-const K1=.34,K2=.55,S2L=39,bend=r=>r*(1+K1*r*r+K2*r**4); // 구글 카드보드 2세대 값
+// 안경마다 렌즈 값: 화면에서 렌즈까지(mm), 휨 두 값. v2 = 시중 카드보드(구글 2세대), own = 직접 만든 안경(지름 37·초점 45mm 렌즈, D:/Beat_VR_안경도면)
+const GL={v2:[39,.34,.55],own:[42,.441,.156]};let[S2L,K1,K2]=GL[cfg.glass]||GL.v2;$('glass').value=GL[cfg.glass]?cfg.glass:'v2';$('glass').onchange=e=>{cfg.glass=e.target.value;[S2L,K1,K2]=GL[cfg.glass];if(cfg.glass==='own'){cfg.ipd=63;$('ipd').value=63}save();layout()};
+const bend=r=>r*(1+K1*r*r+K2*r**4);
 let W,H,rt=null,wg=[],opt,scale=1,auto=true,EYEW=1;const ws=new T.Scene(),wc=new T.OrthographicCamera(-1,1,1,-1,0,1);let wm;
 // 폰을 가로로 돌리면 크롬이 세로 길이를 옛값으로 줄 때가 있어(갤럭시 S9 에서 668, 진짜는 360) 화면 크기와 견줘 작은 쪽을 쓴다
 const tune={aa:4,dpr:3};// VR 은 늘 가로. 화면이 세로로 남아 있으면(아이폰 세로 잠금) 그림 칸을 통째로 90도 돌린다
@@ -153,7 +155,7 @@ async function enter(mode){const perm=head.start(); // 누른 바로 그 순간�
  await sensor(perm)}
 async function sensor(perm){const ok=await perm;$('deny').style.display=!ok&&head.denied?'flex':'none';if(ok)say(head.turned?'폰을 가로로 눕혀 안경에 넣어 주세요':'',5000);else if(head.denied)$('dq').style.display=head.quick?'':'none';else say((head.err||'기울기 센서가 없어요')+' — 손가락으로 끌어서 둘러보세요',7000)}
 $('again').onclick=()=>sensor(head.start());$('finger').onclick=()=>{$('deny').style.display='none';say('손가락으로 끌어서 둘러보세요')};
-if(asks&&!navigator.standalone)$('ios').style.display='';
+if(/iPhone|iPod/.test(navigator.userAgent)&&!navigator.standalone)$('ios').style.display='';
 function leave(){view.mode='menu';alone=false;U.tun.value=0;$('menu').style.display='flex';$('x').style.display=$('deny').style.display='none';head.stop();if(wake){wake.release();wake=null}if(document.fullscreenElement)document.exitFullscreen();place(Math.max(0,view.i));layout()}
 $('solo').onclick=()=>enter('solo');$('rec').onclick=()=>{head.recenter();say('지금 보는 쪽을 정면으로 맞췄어요')};
 if(HOST&&window.opener){$('studio').style.display='';$('solo').classList.add('b');const show=s=>{$('sst').textContent=s==='연결됨'?'● 스튜디오와 이어졌어요':s};link=new Studio(HOST,show);show('스튜디오와 잇는 중…');$('follow').onclick=()=>enter('follow');$('back').onclick=()=>{link.bye();window.close();say('이 창을 닫고 조종 화면으로 돌아가 주세요')}}
@@ -162,7 +164,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 let pd=null;$('c').addEventListener('pointerdown',e=>{if(view.mode!=='menu')showX();pd={x:e.clientX,y:e.clientY,m:0}});addEventListener('pointermove',e=>{if(!pd)return;let dx=e.clientX-pd.x,dy=e.clientY-pd.y;pd.m+=Math.abs(dx)+Math.abs(dy);pd.x=e.clientX;pd.y=e.clientY;if(head.turned)[dx,dy]=head.side===90?[dy,-dx]:[-dy,dx];if(head.kind==='touch')head.drag(dx,dy)});addEventListener('pointerup',()=>{if(pd&&pd.m<10&&hot&&armed&&view.mode!=='menu'){armed=false;press(hot.id)}pd=null});addEventListener('pointercancel',()=>pd=null);
 $('c').addEventListener('webglcontextlost',e=>{e.preventDefault();say('그림이 멈췄어요. 새로고침해 주세요',60000)});
 // 시험용 들여다보기
-let mk=null;window.__vr={tune(o){Object.assign(tune,o);if('scale'in o)scale=o.scale;if('auto'in o)auto=o.auto;layout();fr.length=0},mark(x,y,z,r=.05){if(!mk){mk=top(new T.SphereGeometry(1,16,12),{color:0xff00ff});mk.renderOrder=90;S.add(mk)}mk.visible=r>0;mk.scale.setScalar(r||1);mk.position.set(x,y,z);mk.updateMatrixWorld(true)},view,head,cfg,U,BT,get link(){return link},get alone(){return alone},get noteText(){return note.s},get hot(){return hot&&hot.id},get dwell(){return dwell},clicks,go,place,layout,get ST(){return ST},get opt(){return opt},stat(){const f=fr.slice(-180).sort((a,b)=>a-b);const m=f.reduce((a,b)=>a+b,0)/f.length;return{fps:+(1000/m).toFixed(1),p95:+f[Math.floor(f.length*.95)].toFixed(1),scale:+scale.toFixed(2),W,H,EYEW,tri:R.info.render.triangles,calls:R.info.render.calls,bytes}},
+let mk=null;window.__vr={tune(o){Object.assign(tune,o);if('scale'in o)scale=o.scale;if('auto'in o)auto=o.auto;layout();fr.length=0},mark(x,y,z,r=.05){if(!mk){mk=top(new T.SphereGeometry(1,16,12),{color:0xff00ff});mk.renderOrder=90;S.add(mk)}mk.visible=r>0;mk.scale.setScalar(r||1);mk.position.set(x,y,z);mk.updateMatrixWorld(true)},view,head,cfg,U,BT,get link(){return link},get alone(){return alone},get glass(){return[S2L,K1,K2]},press,tun:()=>U.tun.value,get noteText(){return note.s},get hot(){return hot&&hot.id},get dwell(){return dwell},clicks,go,place,layout,get ST(){return ST},get opt(){return opt},stat(){const f=fr.slice(-180).sort((a,b)=>a-b);const m=f.reduce((a,b)=>a+b,0)/f.length;return{fps:+(1000/m).toFixed(1),p95:+f[Math.floor(f.length*.95)].toFixed(1),scale:+scale.toFixed(2),W,H,EYEW,tri:R.info.render.triangles,calls:R.info.render.calls,bytes}},
  // 세계의 한 점이 각 눈 화면 어디에 오나(0~1, 왼쪽 위가 0)
  at(x,y,z){return eyes.map(c=>{const p=V(x,y,z).project(c),f=V(x,y,z).applyMatrix4(c.matrixWorldInverse);return[+(p.x*.5+.5).toFixed(4),+(.5-p.y*.5).toFixed(4),f.z<0]})},eyes,bit:()=>bitG};
 load().then(()=>{place(Math.max(0,ST.findIndex(s=>s.id===(P.get('st')||'desk'))));layout();$('solo').disabled=false;$('solo').textContent='혼자 보기';$('follow').disabled=false;$('follow').textContent='같이 보기 시작';frame();if('serviceWorker'in navigator&&!P.has('nosw'))navigator.serviceWorker.register('sw.js').catch(e=>console.warn('폰에 담아 두기 안 됨',e.message))}).catch(e=>{$('solo').textContent='불러오지 못했어요';say('불러오지 못했어요: '+e.message,60000);console.error(e)});
