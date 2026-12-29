@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>비트 핸들</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#141a2e"><link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Paperlogy;src:url(lib/Paperlogy-8ExtraBold.ttf);font-weight:800}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#141a2e;color:#fff;font-family:Paperlogy,sans-serif;font-weight:800;word-break:keep-all;touch-action:none}
+button{font:800 17px/1.2 Paperlogy,sans-serif;color:#fff;background:#2b3557;border:0;border-radius:16px;min-height:50px;padding:6px 12px;cursor:pointer;touch-action:manipulation;transition:background .15s}
+button:disabled{opacity:.4;cursor:default}button.m{background:#D97757;color:#1b1009}button.sure{background:#f5b83d;color:#1b1009}
+#menu{position:fixed;inset:0;z-index:3;overflow:auto;display:flex;padding:20px;background:#141a2e;touch-action:pan-y}#in{margin:auto;width:100%;max-width:520px}
+h1{font-size:26px;margin:0 0 8px}#menu p{font-size:16px;line-height:1.55;color:#cfd9f2;margin:0 0 14px}#menu button{display:block;width:100%;margin-bottom:12px;font-size:20px;min-height:58px}#sst{color:#fff!important}#err{color:#ffd28a!important}#err:empty{display:none}
+#pl{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;display:none;grid-template-columns:1fr minmax(300px,44%) 1fr;gap:12px;padding:12px max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}#pl.on{display:grid}
+.grip{position:relative;border:3px solid #56649b;border-radius:26px;background:#1f2743;touch-action:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:18px;line-height:1.35;color:#cfd9f2;padding:14px;transition:background .15s,border-color .15s}
+.grip b{font-size:24px;color:#fff}.grip.on{background:#D97757;border-color:#ffb79c;color:#1b1009}.grip.on b{color:#1b1009}.off .grip{opacity:.4}
+#mid{display:flex;flex-direction:column;gap:8px;min-width:0;justify-content:center}
+#bar{display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.2;min-height:22px}#dot{flex:none;width:14px;height:14px;border-radius:7px;background:#e5484d}#dot.ok{background:#30c26b}#dot.wait{background:#f5b83d}#msg{flex:1}
+#see{display:flex;gap:14px;align-items:center;flex:1;min-height:96px;max-height:128px}#ball{height:100%;aspect-ratio:1;flex:none}#where{flex:1;font-size:20px;line-height:1.25}#where small{display:block;font-size:15px;color:#b9c3e6;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{grid-template-columns:1fr 1.7fr 1fr}#next{font-size:21px}#take{display:none;min-height:58px;font-size:21px}
+.lay{position:absolute;inset:0;z-index:4;background:rgba(10,13,26,.97);display:none;padding:14px 24px;overflow:auto;touch-action:pan-y}.lay.on{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:safe center}.w{grid-column:1/3}
+#vol{display:grid;grid-template-columns:60px 1fr 60px;gap:8px;align-items:center;text-align:center;font-size:17px}#vol button{font-size:24px}
+</style></head><body>
+<div id="pl" class="off"><div class="grip" id="gl"><b>누르고<br>기울이기</b><span>떼면 멈춰요</span></div>
+<div id="mid"><div id="bar"><i id="dot"></i><span id="msg" role="status"></span></div>
+<div id="see"><svg id="ball" viewBox="-60 -60 120 120" aria-hidden="true"><circle r="56" fill="#1f2743" stroke="#56649b" stroke-width="3"/><circle id="dead" r="12" fill="none" stroke="#56649b" stroke-width="2" stroke-dasharray="4 4"/><path d="M0-50l6 9h-12zM0 50l6-9h-12zM-50 0l9-6v12zM50 0l-9-6v12z" fill="#8d9ad0"/><circle id="pt" r="11" fill="#8d9ad0"/></svg><div id="where">준비 중</div></div>
+<button id="take" class="m">조종 넘겨받기</button>
+<div class="row row3" id="go"><button data-c="prev">이전</button><button data-c="next" id="next" class="m">다음 정거장</button><button id="pause">멈춤</button></div>
+<div class="row"><button id="rec">정면 맞추기</button><button id="more">더 보기</button></div></div>
+<div class="grip" id="gr"><b>누르고<br>기울이기</b><span>떼면 멈춰요</span></div>
+<div id="sheet" class="lay"><button data-c="first" data-ask="한 번 더 누르면 처음으로">처음으로</button><button data-c="replay">다시 듣기</button><button id="cap">자막 끄기</button><button data-c="view">비트 눈 / 뒤에서 보기</button><button id="turn"></button><button id="sens"></button><div id="vol" class="w"><button id="vd" aria-label="소리 작게">−</button><span id="vt">소리</span><button id="vu" aria-label="소리 크게">＋</button></div><button id="back2">조종 화면으로 돌아가기</button><button id="close" class="m">닫기</button></div></div>
+<div id="menu"><div id="in"><h1>비트 핸들</h1><p id="sst" role="status"></p><p id="how">폰을 가로로 눕혀 두 손으로 잡으세요. 화면 양옆을 엄지로 누른 채 기울이면 비트가 움직이고, 엄지를 떼면 바로 멈춰요.</p><p id="err" role="alert"></p><button id="start" class="m">핸들 시작</button><button id="back">조종 화면으로 돌아가기</button></div></div>
+<script type="module" src="handle.js"></script></body></html>
