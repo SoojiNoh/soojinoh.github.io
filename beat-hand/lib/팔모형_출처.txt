@@ -1,0 +1,1 @@
+arm.js 의 팔 셈은 Google GVR Unity SDK 의 GvrArmModel.cs (Copyright 2016 Google Inc., Apache License 2.0, http://www.apache.org/licenses/LICENSE-2.0) 의 방법과 숫자를 옮기고 고친 것입니다.
